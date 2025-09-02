@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shortcut Modal Form</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+      color: #333;
+    }
+
+    h2 {
+      font-size: 30px;
+      font-weight: normal;
+      line-height: 1.6;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.4);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: grey;
+      padding: 25px;
+      border-radius: 14px;
+      width: 340px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      animation: fadeIn 0.25s ease;
+    }
+
+    .modal-content h3 {
+      margin: 0 0 15px;
+      font-size: 18px;
+      text-align: center;
+      color: #222;
+    }
+
+    .modal-content input, 
+    .modal-content select, 
+    .modal-content button {
+      width: 100%;
+      margin: 8px 0;
+      padding: 10px;
+      font-size: 15px;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      transition: 0.2s ease;
+    }
+
+    .modal-content input:focus,
+    .modal-content select:focus {
+      border-color: #4caf50;
+      box-shadow: 0 0 5px rgba(76,175,80,0.4);
+      outline: none;
+    }
+
+    .modal-content button {
+      background: #4caf50;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .modal-content button:hover {
+      background: #45a049;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-10px); }
+      40%, 80% { transform: translateX(10px); }
+    }
+
+    .shake {
+      animation: shake 0.10s;
+    }
+
+    #otherGender {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<h2>
+  Press <b>Ctrl + Alt + N</b> to open the form<br>
+  Press <b>Alt + 1</b> to clear all inputs<br>
+  Press <b>Esc</b> to clear the current field
+</h2>
+
+<div class="modal" id="myModal">
+  <div class="modal-content" id="formBox">
+    <h3>Enter Details</h3>
+    <input type="text" id="name" placeholder="Your name">
+    <input type="text" id="age" placeholder="Your age">
+    <select id="gender">
+      <option value="">Select gender</option>
+      <option value="Male">Male</option>
+      <option value="Female">Female</option>
+      <option value="LGBTQ">LGBTQ</option>
+      <option value="Still Confused">Still Confused</option>
+      <option value="Others">Others</option>
+    </select>
+    <input type="text" id="otherGender" placeholder="Please specify">
+    <button id="submitBtn">Submit</button>
+  </div>
+</div>
+
+<script>
+  const modal = document.getElementById('myModal');
+  const formBox = document.getElementById('formBox');
+  const nameInput = document.getElementById('name');
+  const ageInput = document.getElementById('age');
+  const genderInput = document.getElementById('gender');
+  const otherGenderInput = document.getElementById('otherGender');
+  const submitBtn = document.getElementById('submitBtn');
+
+  function clearInputs() {
+    nameInput.value = '';
+    ageInput.value = '';
+    genderInput.value = '';
+    otherGenderInput.value = '';
+    otherGenderInput.style.display = "none";
+    nameInput.focus();
+  }
+
+  function checkFields() {
+    let genderValue = genderInput.value === "Others" ? otherGenderInput.value : genderInput.value;
+
+    if (nameInput.value && ageInput.value && genderValue) {
+      const userData = {
+        Name: nameInput.value,
+        Age: ageInput.value,
+        Gender: genderValue
+      };
+
+      // Optional: Save to localStorage
+      localStorage.setItem("userData", JSON.stringify(userData));
+
+      alert(`Name: ${nameInput.value}\nAge: ${ageInput.value}\nGender: ${genderValue}`);
+      
+      clearInputs();
+      modal.style.display = 'none';
+    } else {
+      formBox.classList.add("shake");
+      setTimeout(() => formBox.classList.remove("shake"), 400);
+    }
+  }
+
+  genderInput.addEventListener("change", () => {
+    if (genderInput.value === "Others") {
+      otherGenderInput.style.display = "block";
+      otherGenderInput.focus();
+    } else {
+      otherGenderInput.style.display = "none";
+      otherGenderInput.value = "";
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.altKey && (e.key === 'n' || e.key === 'N')) {
+      e.preventDefault();
+      modal.style.display = 'flex';
+      nameInput.focus();
+    }
+
+    if (e.altKey && e.key === '1') {
+      e.preventDefault();
+      clearInputs();
+    }
+
+    if (e.key === 'Enter' && modal.style.display === 'flex') {
+      e.preventDefault();
+
+      const dynamicInputs = [nameInput, ageInput, genderInput];
+      if (otherGenderInput.style.display === "block") {
+        dynamicInputs.push(otherGenderInput);
+      }
+      dynamicInputs.push(submitBtn);
+
+      let currentIndex = dynamicInputs.indexOf(document.activeElement);
+      if (currentIndex > -1 && currentIndex < dynamicInputs.length - 1) {
+        dynamicInputs[currentIndex + 1].focus();
+      } else if (document.activeElement === submitBtn) {
+        checkFields();
+      }
+    }
+
+    if (e.key === 'Escape' && modal.style.display === 'flex') {
+      e.preventDefault();
+      if (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "SELECT") {
+        document.activeElement.value = '';
+      }
+    }
+  });
+
+  submitBtn.addEventListener('click', checkFields);
+
+  // Optional: Close modal on outside click
+  // modal.addEventListener('click', (e) => {
+  //   if (e.target === modal) {
+  //     modal.style.display = 'none';
+  //   }
+  // });
+</script>
+
+</body>
+</html>
